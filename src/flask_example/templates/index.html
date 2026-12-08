@@ -1,29 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html lang="uk">
 <head>
-    <title>To-Do List</title>
+    <meta charset="UTF-8">
+    <title>Менеджер паролів</title>
 </head>
 <body>
-    <h1>My To-Do List</h1>
+    <h1>Менеджер паролів</h1>
 
-    <ul>
-        {% for task in tasks %}
-            <li>
-                {% if task.done %}
-                    <strike>{{ task.content }}</strike>
-                {% else %}
-                    {{ task.content }}
-                {% endif %}
-                <a href="{{ url_for('done', id=task.id) }}">Done</a>
-                <a href="{{ url_for('delete', id=task.id) }}">Delete</a>
-            </li>
-        {% endfor %}
-    </ul>
-
-    <h2>Add New Task</h2>
+    <h2>Додати новий запис</h2>
     <form action="{{ url_for('add') }}" method="post">
-        <input type="text" name="content" placeholder="Enter task description">
-        <button type="submit">Add Task</button>
+        <input type="text" name="service" placeholder="Сервіс або сайт (напр. GitHub)" required>
+        <input type="text" name="username" placeholder="Логін або email" required>
+        <input type="password" name="password" placeholder="Пароль" required>
+        <button type="submit">Зберегти</button>
     </form>
+
+    <h2>Збережені паролі</h2>
+    {% if credentials %}
+        <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Сервіс</th>
+                    <th>Логін</th>
+                    <th>Пароль</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in credentials %}
+                <tr>
+                    <td>{{ item.service }}</td>
+                    <td>{{ item.username }}</td>
+                    <td>
+                        {% if item.visible %}
+                            {{ item.password }}
+                        {% else %}
+                            ••••••••
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('toggle', id=item.id) }}">
+                            {% if item.visible %}Сховати{% else %}Показати{% endif %}
+                        </a>
+                        |
+                        <a href="{{ url_for('delete', id=item.id) }}">Видалити</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Список паролів поки що порожній.</p>
+    {% endif %}
 </body>
 </html>
